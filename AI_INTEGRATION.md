@@ -28,23 +28,23 @@
 4. **Steam 传输包**（只在要测真实 Steam P2P 时需要）：`com.community.netcode.transport.steamnetworkingsockets`
 5. 项目根目录 `steam_appid.txt`，内容 `480`（开发期用 Valve 公共测试 AppID；正式发布删除并用自有 AppID）。
 
-所有依赖已内置在 LBKUnitySteamKit 仓库的 `Packages/` 下（`com.unitysteamkit.core`、`com.rlabrecque.steamworks.net`、`com.community.netcode.transport.steamnetworkingsockets`）。目标项目 `Packages/manifest.json` 添加三条（版本按实际 tag）：
+快速获取依赖（从当前 NoFamilyGame 工程复制嵌入式包，或从原始来源安装）：
 
-```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git?path=/Packages/com.unitysteamkit.core#v1.2.0",
-"com.rlabrecque.steamworks.net": "https://github.com/ForeverLBK/LBKUnitySteamKit.git?path=/Packages/com.rlabrecque.steamworks.net#v1.2.0",
-"com.community.netcode.transport.steamnetworkingsockets": "https://github.com/ForeverLBK/LBKUnitySteamKit.git?path=/Packages/com.community.netcode.transport.steamnetworkingsockets#v1.2.0"
-```
-
-离线时可直接把仓库 `Packages/` 下三个文件夹复制到目标项目 `Packages/`。
+- `NoFamilyGame/Packages/com.rlabrecque.steamworks.net` → 目标项目 `Packages/`
+- `NoFamilyGame/Packages/com.community.netcode.transport.steamnetworkingsockets` → 目标项目 `Packages/`
+- 或在 `Packages/manifest.json` 中确保有 `"com.unity.netcode.gameobjects": "1.14.1"`
 
 > 真实 Steam 联机需要本机已启动并登录 Steam 客户端；本地联调模式不依赖 Steam 客户端登录，但**编译**仍需要 Steamworks.NET 程序集。
 
 ## 3. 导入本包
 
-方式 A（推荐）：按第 2 节在 `Packages/manifest.json` 添加三条 git URL，UPM 会安装核心包及两个内置依赖。
+方式 A（推荐给纯净项目）：把 `UnitySteamKit-1.0.0.unitypackage` 放入目标项目的 `Assets` 外任意位置，用 Unity 菜单 `Assets > Import Package > Custom Package...` 导入，脚本位于 `Assets/UnitySteamKit/`。
 
-方式 B（离线）：把本仓库 `Packages/` 下的三个文件夹复制到目标项目 `Packages/`。
+方式 B（UPM 本地包）：把 `SteamKit` 文件夹复制到目标项目根的 `SteamKit/`，在 `Packages/manifest.json` 的 `dependencies` 加：
+
+```json
+"com.unitysteamkit.core": "file:../SteamKit"
+```
 
 导入后先确认 Console 无编译错误。若报 `NetworkEndPoint` 缺失，说明 `UnitySteamKit.Runtime.asmdef` 缺少 `Unity.Networking.Transport` 引用（正常版本已包含）。
 
