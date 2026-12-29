@@ -5,8 +5,8 @@
 ## 前置依赖
 
 1. 包：`LBKUnitySteamKit`（本包）
-2. `com.rlabrecque.steamworks.net`（Steamworks.NET，复制到 `Packages/`，示例编译必需）
-3. `com.community.netcode.transport.steamnetworkingsockets`（社区 Steam Transport，复制到 `Packages/`，示例编译必需；报 `Netcode.Transports` 找不到就是缺了它）
+2. `com.rlabrecque.steamworks.net`（Steamworks.NET，复制到 `Packages/`，示例编译必需。Git URL 必须带 `?path=`：`https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net`）
+3. `com.community.netcode.transport.steamnetworkingsockets`（社区 Steam Transport，复制到 `Packages/`，示例编译必需；报 `Netcode.Transports` 找不到就是缺了它。Git URL 必须带 `?path=`：`https://github.com/Unity-Technologies/multiplayer-community-contributions.git?path=/Transports/com.community.netcode.transport.steamnetworkingsockets`，只填仓库根地址会报 `No package manifest was found`）
 4. `com.unity.netcode.gameobjects` 1.14.1（本包 `package.json` 自动安装，带入 `com.unity.transport`）
 5. 项目根目录 `steam_appid.txt`，内容 `480`
 

@@ -33,6 +33,7 @@
 - Steamworks.NET：<https://github.com/rlabrecque/Steamworks.NET>（UPM Git URL：`https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net`）
 - 社区 Steam Transport：<https://github.com/Unity-Technologies/multiplayer-community-contributions>（UPM Git URL：`https://github.com/Unity-Technologies/multiplayer-community-contributions.git?path=/Transports/com.community.netcode.transport.steamnetworkingsockets`）
 - 离线时可从 `NoFamilyGame/Packages/` 复制对应两个文件夹到目标项目 `Packages/`
+- 注意 Git URL 必须保留 `?path=`；只填仓库根地址会报 `does not point to a valid package. No package manifest was found`
 - 或在 `Packages/manifest.json` 中确保有 `"com.unity.netcode.gameobjects": "1.14.1"`
 
 > 真实 Steam 联机需要本机已启动并登录 Steam 客户端；本地联调模式不依赖 Steam 客户端登录，但**编译**仍需要 Steamworks.NET 程序集。

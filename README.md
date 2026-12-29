@@ -20,6 +20,18 @@
 
 > 排查：报 `The type or namespace name 'Steamworks' could not be found` 是缺 Steamworks.NET；报 `'Netcode' could not be found` 是缺社区 Steam Transport。
 
+**Git URL 必须带 `?path=`，不要只填仓库根地址**（只填仓库根地址会报 `does not point to a valid package. No package manifest was found`）：
+
+```text
+Steamworks.NET:
+https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net
+
+Steam Transport:
+https://github.com/Unity-Technologies/multiplayer-community-contributions.git?path=/Transports/com.community.netcode.transport.steamnetworkingsockets
+```
+
+在 Package Manager 点左上角 `+` → **Add package from git URL...**，把对应整行粘贴进去；或直接复制 `NoFamilyGame/Packages/` 下两个文件夹到目标项目 `Packages/`。
+
 ## 安装
 
 ### 方式一：Git URL（推荐，本仓库根目录即 UPM 包）
@@ -27,7 +39,7 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.1"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.2"
 ```
 
 然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/`，或 Package Manager → `Add package from git URL...` 逐个填入两个 Git URL），在项目根目录放 `steam_appid.txt`。
@@ -39,7 +51,7 @@
 - Steam Transport：<https://github.com/Unity-Technologies/multiplayer-community-contributions>
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
-- `#v1.3.1` 可替换为分支名或 commit；不写则跟随默认分支
+- `#v1.3.2` 可替换为分支名或 commit；不写则跟随默认分支
 - `package.json` 中已声明 `com.unity.netcode.gameobjects: 1.14.1`，UPM 会自动安装 NGO 及其依赖 `com.unity.transport`
 
 ### 方式二：本地 UPM 包
