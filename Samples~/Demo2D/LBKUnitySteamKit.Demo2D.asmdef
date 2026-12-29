@@ -6,7 +6,7 @@
         "Unity.Netcode.Runtime",
         "Unity.Networking.Transport",
         "com.rlabrecque.steamworks.net",
-        "com.community.netcode.transport.steamnetworkingsockets"
+        "GUID:98d94cfe204587a4f92ed81e64a8e624"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
