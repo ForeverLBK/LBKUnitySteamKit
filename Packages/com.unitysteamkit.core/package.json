@@ -1,6 +1,6 @@
 {
   "name": "com.unitysteamkit.core",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "displayName": "LBKUnitySteamKit",
   "description": "Steam session + lobby + unified player identity + local two-editor dev mode toolkit. Contains no game-specific gameplay code.",
   "unity": "2021.3",
