@@ -13,8 +13,8 @@
 
 | 包 / 程序集 | 作用 | 是否必须 | 安装方式 |
 |---|---|---|---|
-| `com.rlabrecque.steamworks.net`（Steamworks.NET，含 `steam_api64.dll`） | 提供 `Steamworks` 命名空间：SteamAPI 初始化、Lobby、身份、SteamNetworkingSockets | 必须（编译 + 运行） | ① 复制 `NoFamilyGame/Packages/com.rlabrecque.steamworks.net` 到目标项目 `Packages/`；或 ② 目标项目 `Packages/manifest.json` 顶层添加 `"com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net"` |
-| `com.community.netcode.transport.steamnetworkingsockets` | 提供 `Netcode.Transports.SteamNetworkingSocketsTransport`，把 NGO 连接接到 Steam Sockets P2P | 真实 Steam 联机与导入 2D 示例时必须（示例硬引用） | 复制 `NoFamilyGame/Packages/com.community.netcode.transport.steamnetworkingsockets` 到目标项目 `Packages/`（社区包，不在默认 registry） |
+| `com.rlabrecque.steamworks.net`（[Steamworks.NET](https://github.com/rlabrecque/Steamworks.NET)，含 `steam_api64.dll`） | 提供 `Steamworks` 命名空间：SteamAPI 初始化、Lobby、身份、SteamNetworkingSockets | 必须（编译 + 运行） | ① UPM 添加 Git URL：`https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net`；或 ② 复制 `NoFamilyGame/Packages/com.rlabrecque.steamworks.net` 到目标项目 `Packages/`；或 ③ manifest 顶层声明 `"com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net"` |
+| `com.community.netcode.transport.steamnetworkingsockets`（[Unity-Technologies/multiplayer-community-contributions](https://github.com/Unity-Technologies/multiplayer-community-contributions)） | 提供 `Netcode.Transports.SteamNetworkingSocketsTransport`，把 NGO 连接接到 Steam Sockets P2P | 真实 Steam 联机与导入 2D 示例时必须（示例硬引用） | ① UPM 添加 Git URL：`https://github.com/Unity-Technologies/multiplayer-community-contributions.git?path=/Transports/com.community.netcode.transport.steamnetworkingsockets`；或 ② 复制 `NoFamilyGame/Packages/com.community.netcode.transport.steamnetworkingsockets` 到目标项目 `Packages/`；或 ③ manifest 顶层声明 `"com.community.netcode.transport.steamnetworkingsockets": "https://github.com/Unity-Technologies/multiplayer-community-contributions.git?path=/Transports/com.community.netcode.transport.steamnetworkingsockets"` |
 | `com.unity.netcode.gameobjects` 1.14.1 | NGO 运行时；自带 `UnityTransport` 用于本地联调 | 自动安装 | 本包 `package.json` 已声明，UPM 自动安装并带入 `com.unity.transport` |
 | `steam_appid.txt` | 当前 AppID | 运行必须 | 目标项目根目录放置，内容 `480`（开发期）；正式发布删除并换自有 AppID |
 
@@ -27,13 +27,19 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.0"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.1"
 ```
 
-然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/` 或 manifest 声明），在项目根目录放 `steam_appid.txt`。
+然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/`，或 Package Manager → `Add package from git URL...` 逐个填入两个 Git URL），在项目根目录放 `steam_appid.txt`。
+
+三个依赖包的链接：
+
+- 本包（核心）：<https://github.com/ForeverLBK/LBKUnitySteamKit>
+- Steamworks.NET：<https://github.com/rlabrecque/Steamworks.NET>
+- Steam Transport：<https://github.com/Unity-Technologies/multiplayer-community-contributions>
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
-- `#v1.3.0` 可替换为分支名或 commit；不写则跟随默认分支
+- `#v1.3.1` 可替换为分支名或 commit；不写则跟随默认分支
 - `package.json` 中已声明 `com.unity.netcode.gameobjects: 1.14.1`，UPM 会自动安装 NGO 及其依赖 `com.unity.transport`
 
 ### 方式二：本地 UPM 包
