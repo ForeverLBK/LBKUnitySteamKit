@@ -20,7 +20,7 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://<git-host>/<user>/LBKUnitySteamKit.git#v1.0.0"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.0.0"
 ```
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
