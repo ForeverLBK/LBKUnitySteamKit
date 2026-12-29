@@ -25,7 +25,7 @@
 1. **Unity 2021.3+**（验证用 2022.3.62f1）。
 2. **Steamworks.NET**（包名 `com.rlabrecque.steamworks.net`，含 `steam_api64.dll`）
 3. **Netcode for GameObjects 1.x**（`com.unity.netcode.gameobjects`，会带入 `com.unity.transport`）
-4. **Steam 传输包**（只在要测真实 Steam P2P 时需要）：`com.community.netcode.transport.steamnetworkingsockets`
+4. **Steam 传输包**（真实 Steam P2P 必需；导入 `Samples~/Demo2D` 时也因示例硬引用而必需）：`com.community.netcode.transport.steamnetworkingsockets`
 5. 项目根目录 `steam_appid.txt`，内容 `480`（开发期用 Valve 公共测试 AppID；正式发布删除并用自有 AppID）。
 
 快速获取依赖（从当前 NoFamilyGame 工程复制嵌入式包，或从原始来源安装）：

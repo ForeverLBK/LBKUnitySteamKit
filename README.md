@@ -7,11 +7,18 @@
 - 本地双 Editor 联调模式（`LocalDevMode`）：独立假身份 + `UnityTransport` 本机回环，绕过 Steam Lobby 与 SDR
 - 构建后自动复制 `steam_appid.txt` 的编辑器后处理
 
-## 依赖
+## 依赖（重要：两个第三方包需要手动安装）
 
-- `com.rlabrecque.steamworks.net`（Steamworks.NET，需包含 `steam_api64.dll`）
-- `com.unity.netcode.gameobjects`（Netcode for GameObjects 1.x，本地联调使用其自带的 `UnityTransport`）
-- 开发期工程根目录放置 `steam_appid.txt`（内容为当前 AppID，测试可用 `480`）；正式发布包删除该文件并使用自有 AppID。
+本包只会自动安装 `com.unity.netcode.gameobjects`。以下两个第三方包**不在 Unity 默认 registry**，必须单独安装，否则编译会报 `Steamworks` 或 `Netcode.Transports` 找不到：
+
+| 包 / 程序集 | 作用 | 是否必须 | 安装方式 |
+|---|---|---|---|
+| `com.rlabrecque.steamworks.net`（Steamworks.NET，含 `steam_api64.dll`） | 提供 `Steamworks` 命名空间：SteamAPI 初始化、Lobby、身份、SteamNetworkingSockets | 必须（编译 + 运行） | ① 复制 `NoFamilyGame/Packages/com.rlabrecque.steamworks.net` 到目标项目 `Packages/`；或 ② 目标项目 `Packages/manifest.json` 顶层添加 `"com.rlabrecque.steamworks.net": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net"` |
+| `com.community.netcode.transport.steamnetworkingsockets` | 提供 `Netcode.Transports.SteamNetworkingSocketsTransport`，把 NGO 连接接到 Steam Sockets P2P | 真实 Steam 联机与导入 2D 示例时必须（示例硬引用） | 复制 `NoFamilyGame/Packages/com.community.netcode.transport.steamnetworkingsockets` 到目标项目 `Packages/`（社区包，不在默认 registry） |
+| `com.unity.netcode.gameobjects` 1.14.1 | NGO 运行时；自带 `UnityTransport` 用于本地联调 | 自动安装 | 本包 `package.json` 已声明，UPM 自动安装并带入 `com.unity.transport` |
+| `steam_appid.txt` | 当前 AppID | 运行必须 | 目标项目根目录放置，内容 `480`（开发期）；正式发布删除并换自有 AppID |
+
+> 排查：报 `The type or namespace name 'Steamworks' could not be found` 是缺 Steamworks.NET；报 `'Netcode' could not be found` 是缺社区 Steam Transport。
 
 ## 安装
 
@@ -20,13 +27,14 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.1.2"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.0"
 ```
 
+然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/` 或 manifest 声明），在项目根目录放 `steam_appid.txt`。
+
 - 本仓库根目录就是包根目录，不需要 `?path=`
-- `#v1.0.0` 可替换为分支名或 commit；不写则跟随默认分支
+- `#v1.3.0` 可替换为分支名或 commit；不写则跟随默认分支
 - `package.json` 中已声明 `com.unity.netcode.gameobjects: 1.14.1`，UPM 会自动安装 NGO 及其依赖 `com.unity.transport`
-- Steamworks.NET 不在 Unity 默认 registry，仍需在目标项目复制 `Packages/com.rlabrecque.steamworks.net`，或在 `manifest.json` 顶层用 git URL / scoped registry 声明
 
 ### 方式二：本地 UPM 包
 
