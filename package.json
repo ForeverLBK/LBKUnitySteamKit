@@ -1,12 +1,19 @@
 {
   "name": "com.unitysteamkit.core",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "displayName": "LBKUnitySteamKit",
   "description": "Steam session + lobby + unified player identity + local two-editor dev mode toolkit. Contains no game-specific gameplay code.",
   "unity": "2021.3",
   "dependencies": {
     "com.unity.netcode.gameobjects": "1.14.1"
   },
+  "samples": [
+    {
+      "displayName": "2D Demo (Rooms + A/D Movement)",
+      "description": "Minimal 2D side-scroller sample: search/create/join Steam rooms, local two-editor dev host/join, A/D movement with Rigidbody2D and remote player sync.",
+      "path": "Samples~/Demo2D"
+    }
+  ],
   "keywords": [
     "steam",
     "steamworks",

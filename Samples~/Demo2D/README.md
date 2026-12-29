@@ -1,0 +1,47 @@
+# Demo2D — 2D 横板房间 / 移动同步示例
+
+最小可运行示例：一个平台、一个 `Rigidbody2D` 本地玩家（A/D 左右移动），带 Steam 房间搜索 / 创建 / 加入，以及本地双 Editor 联调；其他玩家进入后自动创建彩色方块代理并同步位置。
+
+## 前置依赖
+
+1. 包：`LBKUnitySteamKit`（本包）
+2. `com.rlabrecque.steamworks.net`（Steamworks.NET，复制到 `Packages/`）
+3. `com.community.netcode.transport.steamnetworkingsockets`（复制到 `Packages/`，示例的 Steam 连接使用它）
+4. `com.unity.netcode.gameobjects` 1.14.1（本包 `package.json` 自动安装，带入 `com.unity.transport`）
+5. 项目根目录 `steam_appid.txt`，内容 `480`
+
+> 示例的 `LBKUnitySteamKit.Demo2D.asmdef` 直接引用了上述程序集；缺少 `com.community.netcode.transport.steamnetworkingsockets` 时示例会编译报错。
+
+## 导入
+
+Unity Package Manager 选中 `LBKUnitySteamKit` → **Samples** → 导入 **2D Demo (Rooms + A/D Movement)**。
+
+打开导入后的场景：`Assets/Samples/LBKUnitySteamKit/<version>/2D Demo/Demo2D.unity`。
+
+## 快速验证
+
+### 本地联调（一台电脑，双 Editor，不需要第二个 Steam 账号）
+
+1. 用两份编辑器实例打开同一个工程（复制工程或 ParrelSync）。
+2. 实例 A 点击 **Create Local Host**。
+3. 实例 B 点击 **Join Local Client**（连接 `127.0.0.1:7777`）。
+4. 两侧按 **A / D** 移动；对方窗口会出现彩色方块并同步移动。
+
+### Steam 房间（真实联机）
+
+1. 两个不同 Steam 账号分别运行（两台机器或一份 Editor + 一份构建包），均登录 Steam 客户端。
+2. 实例 A 点击 **Create Room**。
+3. 实例 B 点击 **Search Rooms**，在列表中点 **Join**。
+4. 进入后按 **A / D** 移动，互相看到对方方块。
+
+## 代码说明
+
+- `Demo2DBootstrap.cs`：场景与 IMGUI 面板，负责房间按钮、玩家/平台/相机运行时生成、远端玩家代理维护。
+- `Demo2DNetwork.cs`：NGO 连接与位置快照同步（Host 权威收集并广播 50ms 快照；本地模式走 `LocalDevMode`，Steam 模式走 `SteamNetworkingSocketsTransport`）。
+- `Demo2DPlayer.cs`：本地玩家 `Rigidbody2D` 的 A/D 横向移动。
+
+## 注意
+
+- `steam_appid.txt` 内容为 480（Spacewar 测试 AppID）时，如果本机未安装 Spacewar，请依赖项目根目录 `steam_appid.txt` 直接 `SteamAPI.Init()`（包内 `SteamManager` 对 480 已做保护）。
+- 本地联调模式绕过 Steam Lobby（不验证 Lobby 与 SDR P2P），Steam 房间需要真实 Steam 账号验证。
+- 本示例的房间过滤值使用 `LBKUnitySteamKitDemo2D`，避免和其他 480 测试项目串房。

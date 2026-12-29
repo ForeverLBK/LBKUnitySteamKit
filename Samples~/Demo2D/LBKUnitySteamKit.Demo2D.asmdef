@@ -1,0 +1,20 @@
+{
+    "name": "LBKUnitySteamKit.Demo2D",
+    "rootNamespace": "LBKUnitySteamKit.Demo",
+    "references": [
+        "UnitySteamKit.Runtime",
+        "Unity.Netcode.Runtime",
+        "Unity.Networking.Transport",
+        "com.rlabrecque.steamworks.net",
+        "com.community.netcode.transport.steamnetworkingsockets"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
