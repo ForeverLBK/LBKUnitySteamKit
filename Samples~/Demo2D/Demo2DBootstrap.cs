@@ -280,16 +280,18 @@ namespace LBKUnitySteamKit.Demo
             {
                 m_Rooms.AddRange(rooms);
             }
-            m_Status = "Room list updated: " + m_Rooms.Count + " room(s)";
+            // 不覆盖当前状态文本，避免把“加入中/连接中”的提示冲掉；房间数量显示在面板标题里
         }
 
         private void HandleLobbyError(string message)
         {
+            Debug.LogWarning("[Demo] Lobby 错误：" + message);
             m_Status = message;
         }
 
         private void HandleLobbyEntered(CSteamID lobbyId, bool isHost)
         {
+            Debug.Log("[Demo] 进入 Lobby：" + lobbyId.m_SteamID + "，isHost=" + isHost);
             if (isHost)
             {
                 bool ok = m_Network.StartSteamHost();
@@ -323,6 +325,7 @@ namespace LBKUnitySteamKit.Demo
             {
                 return;
             }
+            Debug.Log("[Demo] 点击加入房间：" + room.Name + " lobby=" + room.LobbyId.m_SteamID);
             m_Status = "Joining room: " + room.Name + "...";
             m_Lobby.JoinRoom(room.LobbyId);
         }
@@ -411,7 +414,7 @@ namespace LBKUnitySteamKit.Demo
         {
             bool steamReady = m_SteamReady && !m_LocalModeEntered;
 
-            GUILayout.Label("Steam Rooms" + (steamReady ? "" : " (unavailable in this session)"));
+            GUILayout.Label("Steam Rooms (" + m_Rooms.Count + ")" + (steamReady ? "" : " (unavailable in this session)"));
             GUILayout.BeginHorizontal();
             GUI.enabled = steamReady;
             if (GUILayout.Button("Search Rooms"))

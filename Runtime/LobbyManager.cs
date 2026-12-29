@@ -85,12 +85,27 @@ namespace UnitySteamKit
             }
         }
 
-        /// <summary>读取某个 Lobby 元数据里记录的房主 SteamId；无效时返回 0。</summary>
+        /// <summary>
+        /// 读取房主 SteamId：优先使用 Steam 实时房主（加入房间后立即可用），
+        /// 读不到时回退到 Lobby 元数据；无效时返回 0。
+        /// </summary>
         public static ulong GetHostSteamId(CSteamID lobby)
         {
             if (!lobby.IsValid())
             {
                 return 0;
+            }
+            try
+            {
+                CSteamID owner = SteamMatchmaking.GetLobbyOwner(lobby);
+                if (owner.IsValid() && owner.m_SteamID != 0)
+                {
+                    return owner.m_SteamID;
+                }
+            }
+            catch (Exception)
+            {
+                // ignored
             }
             string hostSteamIdStr = SteamMatchmaking.GetLobbyData(lobby, SteamKitConfig.LobbyHostSteamIdKey);
             return ulong.TryParse(hostSteamIdStr, out ulong hostId) ? hostId : 0;
@@ -325,8 +340,8 @@ namespace UnitySteamKit
                 return;
             }
 
-            bool localIsOwner = SteamMatchmaking.GetLobbyOwner(lobby) == SteamUser.GetSteamID();
-            if (localIsOwner)
+            CSteamID owner = SteamMatchmaking.GetLobbyOwner(lobby);
+            if (owner == SteamUser.GetSteamID())
             {
                 // 房主自己进入会收到 LobbyEnter，但元数据要等 LobbyCreated 里写完后再最终确认
                 if (m_Creating || (m_CurrentLobbyId == 0 && m_PendingJoin))
@@ -337,6 +352,28 @@ namespace UnitySteamKit
                 return;
             }
 
+            // 加入别人的 Lobby：GetLobbyOwner 在进入成功后即可用，不必等待元数据同步
+            if (owner.IsValid() && owner.m_SteamID != 0)
+            {
+                string state = SteamMatchmaking.GetLobbyData(lobby, SteamKitConfig.LobbyStateKey);
+                if (state == SteamKitConfig.LobbyStatePlaying)
+                {
+                    m_PendingJoin = false;
+                    m_PendingJoinLobbyId = 0;
+                    m_RequestedPendingData = false;
+                    SteamMatchmaking.LeaveLobby(lobby);
+                    OnLobbyError?.Invoke("该房间已经开始对局，无法加入");
+                    return;
+                }
+
+                m_PendingJoin = false;
+                m_PendingJoinLobbyId = 0;
+                m_RequestedPendingData = false;
+                FinalizeEnter(lobby, false);
+                return;
+            }
+
+            // 房主信息暂时不可用时，回退到元数据同步流程
             m_PendingJoin = true;
             m_PendingJoinLobbyId = lobbyId;
             m_RequestedPendingData = false;

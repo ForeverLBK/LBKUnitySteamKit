@@ -337,11 +337,9 @@ namespace LBKUnitySteamKit.Demo
             {
                 return;
             }
-            if (clientId != m_Manager.LocalClientId)
-            {
-                return;
-            }
 
+            // 注意：客户端收到的 OnClientConnectedCallback 参数可能是 0（服务端 id），
+            // 不能用它和 LocalClientId 比较，否则会漏发 Hello，导致房主看不到后加入的玩家。
             using (FastBufferWriter writer = new FastBufferWriter(256, Allocator.Temp, 512))
             {
                 writer.WriteValueSafe(PlayerIdentity.LocalSteamId);
