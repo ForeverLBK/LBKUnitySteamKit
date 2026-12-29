@@ -54,7 +54,11 @@ namespace LBKUnitySteamKit.Demo
             m_Lobby.OnLobbyError += HandleLobbyError;
 
             m_SteamReady = m_Steam.InitSteam();
-            if (m_SteamReady)
+            if (m_SteamReady && !m_Network.SteamTransportAvailable)
+            {
+                m_Status = "Steam transport package not installed; Local Dev buttons still work.";
+            }
+            else if (m_SteamReady)
             {
                 m_Status = "Steam OK. Search or create a room.";
                 m_Lobby.RefreshRoomList();
@@ -409,7 +413,7 @@ namespace LBKUnitySteamKit.Demo
 
         private void DrawLobbyPanel()
         {
-            bool steamReady = m_SteamReady && !m_LocalModeEntered;
+            bool steamReady = m_SteamReady && m_Network.SteamTransportAvailable && !m_LocalModeEntered;
 
             GUILayout.Label("Steam Rooms" + (steamReady ? "" : " (unavailable in this session)"));
             GUILayout.BeginHorizontal();

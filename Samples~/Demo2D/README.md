@@ -5,12 +5,10 @@
 ## 前置依赖
 
 1. 包：`LBKUnitySteamKit`（本包）
-2. `com.rlabrecque.steamworks.net`（Steamworks.NET，复制到 `Packages/`）
-3. `com.community.netcode.transport.steamnetworkingsockets`（复制到 `Packages/`，示例的 Steam 连接使用它）
-4. `com.unity.netcode.gameobjects` 1.14.1（本包 `package.json` 自动安装，带入 `com.unity.transport`）
-5. 项目根目录 `steam_appid.txt`，内容 `480`
-
-> 示例的 `LBKUnitySteamKit.Demo2D.asmdef` 直接引用了上述程序集；缺少 `com.community.netcode.transport.steamnetworkingsockets` 时示例会编译报错。
+2. `com.rlabrecque.steamworks.net`（Steamworks.NET，复制到 `Packages/`，示例编译必需）
+3. `com.unity.netcode.gameobjects` 1.14.1（本包 `package.json` 自动安装，带入 `com.unity.transport`）
+4. 项目根目录 `steam_appid.txt`，内容 `480`
+5. 可选：`com.community.netcode.transport.steamnetworkingsockets`（仅在需要真实 Steam 房间连接时安装；示例用反射加载，未安装也能编译，此时 Steam 房间按钮禁用，本地联调仍可用）
 
 ## 导入
 

@@ -20,7 +20,7 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.1.0"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.1.1"
 ```
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
@@ -90,7 +90,7 @@ networkManager.StartClient();          // 实例 B，连 127.0.0.1:7777
 - 搜索房间 / 创建房间 / 加入房间（Steam Lobby）
 - 本地双 Editor 联调按钮（Create Local Host / Join Local Client，不需要第二个 Steam 账号）
 - 场景：一个平台 + `Rigidbody2D` 本地玩家，A/D 左右移动；其他玩家进入后自动创建方块代理并同步位置
-- 示例所需额外依赖（`com.community.netcode.transport.steamnetworkingsockets` 等）与详细步骤见 `Samples~/Demo2D/README.md`
+- 真实 Steam 房间连接还需安装 `com.community.netcode.transport.steamnetworkingsockets`（示例用反射加载，未安装也可编译并本地联调）；详细步骤见 `Samples~/Demo2D/README.md`
 
 ## 说明
 

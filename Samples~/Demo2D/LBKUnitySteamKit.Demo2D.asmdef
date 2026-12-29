@@ -5,8 +5,7 @@
         "UnitySteamKit.Runtime",
         "Unity.Netcode.Runtime",
         "Unity.Networking.Transport",
-        "com.rlabrecque.steamworks.net",
-        "com.community.netcode.transport.steamnetworkingsockets"
+        "com.rlabrecque.steamworks.net"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
