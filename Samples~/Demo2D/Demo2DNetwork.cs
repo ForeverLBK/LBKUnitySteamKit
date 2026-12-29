@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
+using Netcode.Transports;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -36,14 +36,12 @@ namespace LBKUnitySteamKit.Demo
         public bool IsListening => m_Manager != null && m_Manager.IsListening;
         public bool IsHost => m_Manager != null && m_Manager.IsHost;
         public bool UsingLocalDev => LocalDevMode.Enabled;
-        public bool SteamTransportAvailable => m_SteamTransport != null;
 
         private readonly List<DemoPlayerSnapshot> m_Snapshots = new List<DemoPlayerSnapshot>();
         public IReadOnlyList<DemoPlayerSnapshot> Snapshots => m_Snapshots;
 
         private NetworkManager m_Manager;
-        private NetworkTransport m_SteamTransport;
-        private FieldInfo m_ConnectToSteamIdField;
+        private SteamNetworkingSocketsTransport m_SteamTransport;
 
         private readonly Dictionary<ulong, DemoPlayerSnapshot> m_HostStates = new Dictionary<ulong, DemoPlayerSnapshot>();
         private readonly Dictionary<ulong, ulong> m_SteamIdByClientId = new Dictionary<ulong, ulong>();
@@ -86,21 +84,13 @@ namespace LBKUnitySteamKit.Demo
             GameObject go = new GameObject("DemoNetworkManager");
             DontDestroyOnLoad(go);
             m_Manager = go.AddComponent<NetworkManager>();
-            m_SteamTransport = TryCreateSteamTransport(go, out m_ConnectToSteamIdField);
+            m_SteamTransport = go.AddComponent<SteamNetworkingSocketsTransport>();
 
             if (m_Manager.NetworkConfig == null)
             {
                 m_Manager.NetworkConfig = new NetworkConfig();
             }
-            if (m_SteamTransport != null)
-            {
-                m_Manager.NetworkConfig.NetworkTransport = m_SteamTransport;
-            }
-            else
-            {
-                Debug.LogWarning("[Demo] 未找到社区 Steam Transport 包（com.community.netcode.transport.steamnetworkingsockets），" +
-                                 "Steam 房间连接不可用，仍可使用本地联调。");
-            }
+            m_Manager.NetworkConfig.NetworkTransport = m_SteamTransport;
             m_Manager.NetworkConfig.EnableSceneManagement = false;
             m_Manager.NetworkConfig.ConnectionApproval = false;
 
@@ -111,7 +101,7 @@ namespace LBKUnitySteamKit.Demo
 
         public bool StartLocalHost(ushort port)
         {
-            if (!PrepareSession(true, port, false))
+            if (!PrepareSession(true, port))
             {
                 return false;
             }
@@ -120,7 +110,7 @@ namespace LBKUnitySteamKit.Demo
 
         public bool StartLocalClient(ushort port)
         {
-            if (!PrepareSession(true, port, false))
+            if (!PrepareSession(true, port))
             {
                 return false;
             }
@@ -129,7 +119,7 @@ namespace LBKUnitySteamKit.Demo
 
         public bool StartSteamHost()
         {
-            if (!PrepareSession(false, 0, true))
+            if (!PrepareSession(false, 0))
             {
                 return false;
             }
@@ -143,30 +133,12 @@ namespace LBKUnitySteamKit.Demo
                 Debug.LogError("[Demo] Host SteamId 无效");
                 return false;
             }
-            if (!PrepareSession(false, 0, false))
+            if (!PrepareSession(false, 0))
             {
                 return false;
             }
-            if (m_ConnectToSteamIdField != null)
-            {
-                m_ConnectToSteamIdField.SetValue(m_SteamTransport, hostSteamId);
-            }
+            m_SteamTransport.ConnectToSteamID = hostSteamId;
             return FinishStart(false);
-        }
-
-        private static NetworkTransport TryCreateSteamTransport(GameObject host, out FieldInfo connectToSteamIdField)
-        {
-            connectToSteamIdField = null;
-            Type type = Type.GetType(
-                "Netcode.Transports.SteamNetworkingSocketsTransport, com.community.netcode.transport.steamnetworkingsockets");
-            if (type == null || !typeof(NetworkTransport).IsAssignableFrom(type))
-            {
-                return null;
-            }
-
-            Component comp = host.AddComponent(type);
-            connectToSteamIdField = type.GetField("ConnectToSteamID", BindingFlags.Public | BindingFlags.Instance);
-            return comp as NetworkTransport;
         }
 
         public void StopNetwork()
@@ -195,7 +167,7 @@ namespace LBKUnitySteamKit.Demo
             }
         }
 
-        private bool PrepareSession(bool localDev, ushort localPort, bool isSteamHost)
+        private bool PrepareSession(bool localDev, ushort localPort)
         {
             EnsureNetworkManager();
             if (m_Manager.IsListening)
@@ -222,18 +194,8 @@ namespace LBKUnitySteamKit.Demo
             }
             else
             {
-                if (m_SteamTransport == null)
-                {
-                    Debug.LogError("[Demo] 未安装社区 Steam Transport 包，无法使用 Steam 直接连接；" +
-                                   "请安装 com.community.netcode.transport.steamnetworkingsockets 或改用本地联调。");
-                    return false;
-                }
                 LocalDevMode.Disable();
                 m_Manager.NetworkConfig.NetworkTransport = m_SteamTransport;
-                if (isSteamHost && m_ConnectToSteamIdField != null)
-                {
-                    m_ConnectToSteamIdField.SetValue(m_SteamTransport, PlayerIdentity.LocalSteamId);
-                }
             }
 
             return true;
