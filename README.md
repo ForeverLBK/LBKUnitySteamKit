@@ -1,4 +1,4 @@
-# Unity Steam Kit
+# LBKUnitySteamKit
 
 通用 Unity 联机基础包（不含任何业务玩法代码）：
 - Steam 生命周期管理（`SteamManager`）
@@ -20,7 +20,7 @@
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.0.0"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.0.1"
 ```
 
 - 本仓库根目录就是包根目录，不需要 `?path=`

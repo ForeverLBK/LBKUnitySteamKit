@@ -1,7 +1,7 @@
 {
   "name": "com.unitysteamkit.core",
-  "version": "1.0.0",
-  "displayName": "Unity Steam Kit",
+  "version": "1.0.1",
+  "displayName": "LBKUnitySteamKit",
   "description": "Steam session + lobby + unified player identity + local two-editor dev mode toolkit. Contains no game-specific gameplay code.",
   "unity": "2021.3",
   "dependencies": {
@@ -15,6 +15,6 @@
     "local-dev"
   ],
   "author": {
-    "name": "NoFamilyGame"
+    "name": "DreamCube"
   }
 }
