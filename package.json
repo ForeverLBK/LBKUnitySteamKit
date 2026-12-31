@@ -1,6 +1,6 @@
 {
   "name": "com.unitysteamkit.core",
-  "version": "1.3.4",
+  "version": "1.3.5",
   "displayName": "LBKUnitySteamKit",
   "description": "Steam session + lobby + unified player identity + local two-editor dev mode toolkit. Requires Steamworks.NET (com.rlabrecque.steamworks.net) and, for Steam P2P/sample, com.community.netcode.transport.steamnetworkingsockets installed separately; Netcode for GameObjects is installed automatically.",
   "unity": "2021.3",

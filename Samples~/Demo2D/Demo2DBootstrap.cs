@@ -222,7 +222,8 @@ namespace LBKUnitySteamKit.Demo
                 }
             }
 
-            float t = 1f - Mathf.Exp(-12f * Time.deltaTime);
+            // 插值收敛系数：时间常数越小越跟手（30 对应约 33ms），避免远端代理看起来“慢半拍”
+            float t = 1f - Mathf.Exp(-30f * Time.deltaTime);
             foreach (KeyValuePair<ulong, GameObject> kv in m_RemotePlayers)
             {
                 if (kv.Value == null)

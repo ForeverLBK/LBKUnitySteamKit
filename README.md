@@ -39,7 +39,7 @@ https://github.com/Unity-Technologies/multiplayer-community-contributions.git?pa
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.4"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.5"
 ```
 
 然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/`，或 Package Manager → `Add package from git URL...` 逐个填入两个 Git URL），在项目根目录放 `steam_appid.txt`。
@@ -51,7 +51,7 @@ https://github.com/Unity-Technologies/multiplayer-community-contributions.git?pa
 - Steam Transport：<https://github.com/Unity-Technologies/multiplayer-community-contributions>
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
-- `#v1.3.4` 可替换为分支名或 commit；不写则跟随默认分支
+- `#v1.3.5` 可替换为分支名或 commit；不写则跟随默认分支
 - `package.json` 中已声明 `com.unity.netcode.gameobjects: 1.14.1`，UPM 会自动安装 NGO 及其依赖 `com.unity.transport`
 
 ### 方式二：本地 UPM 包
