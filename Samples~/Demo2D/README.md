@@ -40,6 +40,23 @@ Unity Package Manager 选中 `LBKUnitySteamKit` → **Samples** → 导入 **2D 
 - `Demo2DNetwork.cs`：NGO 连接与位置快照同步（Host 权威收集并广播 50ms 快照；本地模式走 `LocalDevMode`，Steam 模式走 `SteamNetworkingSocketsTransport`）。
 - `Demo2DPlayer.cs`：本地玩家 `Rigidbody2D` 的 A/D 横向移动。
 
+## 同步频率与延迟配置
+
+`Demo2D.unity` 中的 `Demo2DBootstrap` 组件在 Inspector 暴露两个参数：
+
+| 参数 | 默认 | 作用 |
+|---|---|---|
+| `syncRateHz` | 50 | 位置同步频率（5~60Hz）。越高越跟手、流量越大；真实联网常用 20~30Hz，本地双 Editor 可用 50~60Hz |
+| `remoteInterpSpeed` | 30 | 远端代理插值收敛速度（5~60）。越小越平滑但延迟更大；越大越跟手但可能抖动，推荐 15~40 |
+
+延迟来源与常见解决思路（按投入从低到高）：
+
+1. **提高同步频率**（本示例可配）：降低状态到达间隔，但会增加带宽与 CPU。
+2. **调快插值收敛**（本示例可配）：牺牲少量平滑度换跟手。
+3. **外推 / Dead Reckoning**：按速度预测远端下一步位置，误差大时校正，可进一步降观感延迟。
+4. **输入同步**：只同步 A/D 按键和角色状态，双方本地模拟移动；横板匀速移动场景可做到接近零延迟（需要处理纠偏）。
+5. **客户端预测 + 服务器回滚**：适合动作/射击类，本示例未实现。
+
 ## 注意
 
 - `steam_appid.txt` 内容为 480（Spacewar 测试 AppID）时，如果本机未安装 Spacewar，请依赖项目根目录 `steam_appid.txt` 直接 `SteamAPI.Init()`（包内 `SteamManager` 对 480 已做保护）。

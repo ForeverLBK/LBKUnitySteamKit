@@ -15,6 +15,15 @@ namespace LBKUnitySteamKit.Demo
     {
         private static Sprite s_SquareSprite;
 
+        [Header("网络同步（可在 Inspector 调整）")]
+        [Tooltip("位置同步频率 Hz：越高越跟手、流量略增；本地联调推荐 30~50，真实联网常用 20~30")]
+        [Range(5f, 60f)]
+        public float syncRateHz = 50f;
+
+        [Tooltip("远端玩家插值收敛速度：越小越平滑但延迟越大；越大越跟手但可能抖动，推荐 15~40")]
+        [Range(5f, 60f)]
+        public float remoteInterpSpeed = 30f;
+
         private SteamManager m_Steam;
         private LobbyManager m_Lobby;
         private Demo2DNetwork m_Network;
@@ -42,7 +51,12 @@ namespace LBKUnitySteamKit.Demo
 
             BuildWorld();
 
+            // 兼容场景里未序列化的旧字段，回退到默认值
+            if (syncRateHz < 5f || syncRateHz > 60f) syncRateHz = 50f;
+            if (remoteInterpSpeed < 5f || remoteInterpSpeed > 60f) remoteInterpSpeed = 30f;
+
             m_Network = gameObject.AddComponent<Demo2DNetwork>();
+            m_Network.syncRateHz = syncRateHz;
             m_Network.LocalPositionProvider = GetLocalPlayerPosition;
 
             m_Steam = gameObject.AddComponent<SteamManager>();
@@ -222,8 +236,8 @@ namespace LBKUnitySteamKit.Demo
                 }
             }
 
-            // 插值收敛系数：时间常数越小越跟手（30 对应约 33ms），避免远端代理看起来“慢半拍”
-            float t = 1f - Mathf.Exp(-30f * Time.deltaTime);
+            // 插值收敛系数由 Inspector 的 remoteInterpSpeed 决定（默认 30 对应约 33ms 时间常数）
+            float t = 1f - Mathf.Exp(-Mathf.Clamp(remoteInterpSpeed, 5f, 60f) * Time.deltaTime);
             foreach (KeyValuePair<ulong, GameObject> kv in m_RemotePlayers)
             {
                 if (kv.Value == null)

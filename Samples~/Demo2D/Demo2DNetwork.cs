@@ -27,8 +27,12 @@ namespace LBKUnitySteamKit.Demo
         private const string MsgHello = "demo_hello";
         private const string MsgState = "demo_state";
         private const string MsgSnapshot = "demo_snapshot";
-        // 状态/快照同步周期：50Hz（原 20Hz 在网络往返 + 插值下累计延迟接近 100ms）
-        private const float SendInterval = 0.02f;
+
+        [Tooltip("位置状态/快照同步频率（Hz），由 Demo2DBootstrap 传入；越高越跟手但流量更大")]
+        [Range(5f, 60f)]
+        public float syncRateHz = 50f;
+
+        private float SendInterval => 1f / Mathf.Clamp(syncRateHz, 5f, 60f);
 
         public static Demo2DNetwork Instance { get; private set; }
 
