@@ -18,6 +18,8 @@ namespace UnitySteamKit
         private bool m_ShutdownDone;
         private bool m_SteamApiStarted;
         private bool m_IdentityOwned;
+        private float m_NextRelayStatusCheck;
+        private string m_LastRelayStatus;
 
         private void Awake()
         {
@@ -169,6 +171,35 @@ namespace UnitySteamKit
             if (Initialized && m_SteamApiStarted)
             {
                 SteamAPI.RunCallbacks();
+
+                // 每秒检查一次 Steam Datagram Relay 可用性，状态变化时打印，便于排查 P2P rendezvous 超时
+                if (Time.unscaledTime >= m_NextRelayStatusCheck)
+                {
+                    m_NextRelayStatusCheck = Time.unscaledTime + 1f;
+                    LogRelayNetworkStatus();
+                }
+            }
+        }
+
+        private void LogRelayNetworkStatus()
+        {
+            try
+            {
+                SteamNetworkingUtils.GetRelayNetworkStatus(out SteamRelayNetworkStatus_t status);
+                string line = $"[Steam] RelayStatus avail={status.m_eAvail}, networkConfig={status.m_eAvailNetworkConfig}, anyRelay={status.m_eAvailAnyRelay}, pingInProgress={status.m_bPingMeasurementInProgress}, msg={status.m_debugMsg}";
+                if (line != m_LastRelayStatus)
+                {
+                    m_LastRelayStatus = line;
+                    Debug.Log(line);
+                }
+            }
+            catch (Exception e)
+            {
+                if (m_LastRelayStatus != "error")
+                {
+                    m_LastRelayStatus = "error";
+                    Debug.LogWarning("[Steam] 获取 RelayStatus 失败：" + e.Message);
+                }
             }
         }
 

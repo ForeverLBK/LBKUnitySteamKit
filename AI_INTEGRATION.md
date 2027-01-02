@@ -19,7 +19,7 @@
 | `README.md` | 人类向使用说明 |
 
 命名空间：`UnitySteamKit`。程序集：`UnitySteamKit.Runtime`、`UnitySteamKit.Editor`。
-当前版本：`1.3.8`（`SteamManager.InitSteam` 成功后调用 `SteamNetworkingUtils.InitRelayNetworkAccess()`，保证 Host/Client 真实 Steam P2P 可用；1.3.7 起新增 `SteamKitRuntime`、`SteamPlayerRegistry`，修复 `SetLobbyState` 切回 waiting 不可加入、`LocalDevMode.Disable` 不恢复 Steam 身份）。
+当前版本：`1.3.9`（`SteamManager` 每秒检查并在变化时打印 `[Steam] RelayStatus ...`，用于排查 SDR/P2P rendezvous 超时；1.3.8 起 `InitSteam` 成功后调用 `SteamNetworkingUtils.InitRelayNetworkAccess()`；1.3.7 起新增 `SteamKitRuntime`、`SteamPlayerRegistry`，修复 `SetLobbyState` 切回 waiting 不可加入、`LocalDevMode.Disable` 不恢复 Steam 身份）。
 
 ## 2. 必须满足的依赖
 
