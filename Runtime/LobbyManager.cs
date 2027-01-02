@@ -85,6 +85,26 @@ namespace UnitySteamKit
             }
         }
 
+        /// <summary>当前 Lobby 成员数（未进入房间返回 0）。</summary>
+        public int MemberCount
+        {
+            get
+            {
+                if (!InLobby)
+                {
+                    return 0;
+                }
+                try
+                {
+                    return SteamMatchmaking.GetNumLobbyMembers(CurrentLobbyId);
+                }
+                catch (Exception)
+                {
+                    return 0;
+                }
+            }
+        }
+
         /// <summary>
         /// 读取房主 SteamId：优先使用 Steam 实时房主（加入房间后立即可用），
         /// 读不到时回退到 Lobby 元数据；无效时返回 0。
@@ -249,10 +269,8 @@ namespace UnitySteamKit
             }
 
             bool ok = SteamMatchmaking.SetLobbyData(CurrentLobbyId, SteamKitConfig.LobbyStateKey, state);
-            if (state == SteamKitConfig.LobbyStatePlaying)
-            {
-                SteamMatchmaking.SetLobbyJoinable(CurrentLobbyId, false);
-            }
+            // playing 时不可加入；切回 waiting 时必须恢复可加入，否则打完一局回大厅后好友仍进不来
+            SteamMatchmaking.SetLobbyJoinable(CurrentLobbyId, state != SteamKitConfig.LobbyStatePlaying);
             return ok;
         }
 

@@ -71,8 +71,15 @@ namespace UnitySteamKit
 
         public static void Disable()
         {
+            bool wasEnabled = Enabled;
             Enabled = false;
             LocalTransport = null;
+
+            // 本地联调会覆盖统一身份，退出联调时若 Steam 真实身份仍有效则恢复
+            if (wasEnabled && SteamManager.Instance != null)
+            {
+                SteamManager.Instance.RestoreIdentity();
+            }
         }
 
         private static ulong CreateMockSteamId()

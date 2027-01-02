@@ -59,15 +59,14 @@ namespace LBKUnitySteamKit.Demo
             m_Network.syncRateHz = syncRateHz;
             m_Network.LocalPositionProvider = GetLocalPlayerPosition;
 
-            m_Steam = gameObject.AddComponent<SteamManager>();
-            m_Lobby = gameObject.AddComponent<LobbyManager>();
-            m_Lobby.Initialize();
+            m_SteamReady = SteamKitRuntime.EnsureStarted();
+            m_Steam = SteamKitRuntime.Steam;
+            m_Lobby = SteamKitRuntime.Lobby;
 
             m_Lobby.OnRoomListUpdated += HandleRoomListUpdated;
             m_Lobby.OnLobbyEntered += HandleLobbyEntered;
             m_Lobby.OnLobbyError += HandleLobbyError;
 
-            m_SteamReady = m_Steam.InitSteam();
             if (m_SteamReady)
             {
                 m_Status = "Steam OK. Search or create a room.";

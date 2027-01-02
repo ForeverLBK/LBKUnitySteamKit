@@ -112,6 +112,31 @@ namespace UnitySteamKit
             return true;
         }
 
+        /// <summary>
+        /// 用当前 Steam 账号重新写回统一身份（本地联调覆盖身份后、或身份被临时改写后调用）。
+        /// 仅在 Steam 已初始化且真实身份由本管理器写入时生效。
+        /// </summary>
+        public bool RestoreIdentity()
+        {
+            if (!Initialized || !m_IdentityOwned)
+            {
+                return false;
+            }
+
+            try
+            {
+                ulong steamId = SteamUser.GetSteamID().m_SteamID;
+                string playerName = SteamFriends.GetPersonaName();
+                PlayerIdentity.SetSteamIdentity(steamId, playerName);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Steam] 恢复真实身份失败：" + e.Message);
+                return false;
+            }
+        }
+
         private static bool HasLocalSteamAppIdFile()
         {
             try

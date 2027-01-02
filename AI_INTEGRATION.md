@@ -9,14 +9,17 @@
 | 文件（Assets/UnitySteamKit 或包内） | 作用 |
 |---|---|
 | `Runtime/SteamKitConfig.cs` | 全局配置（静态字段，启动前覆盖） |
-| `Runtime/SteamManager.cs` | Steam 初始化 / RunCallbacks / Shutdown，写真实身份到 PlayerIdentity |
+| `Runtime/SteamKitRuntime.cs` | 启动引导：`EnsureStarted()` 幂等创建宿主并挂 `SteamManager`+`LobbyManager`，初始化 Lobby 并调用 `SteamAPI.Init`，暴露 `Steam`/`Lobby` |
+| `Runtime/SteamManager.cs` | Steam 初始化 / RunCallbacks / Shutdown，写真实身份到 PlayerIdentity；`RestoreIdentity()` 恢复真实身份 |
 | `Runtime/PlayerIdentity.cs` | 本地玩家身份唯一出口（`LocalSteamId` / `PlayerName`） |
-| `Runtime/LobbyManager.cs` + `RoomInfo` | Steam Lobby：房间列表、创建、加入、离开、邀请、状态、`GetHostSteamId` |
-| `Runtime/LocalDevMode.cs` | 本地调联：生成 MockSteamId + 把 NGO `NetworkManager` 传输切到 `UnityTransport` 127.0.0.1 |
+| `Runtime/LobbyManager.cs` + `RoomInfo` | Steam Lobby：房间列表、创建、加入、离开、邀请、状态（`SetLobbyState` 同步可加入性）、成员数（`MemberCount`）、`GetHostSteamId` |
+| `Runtime/SteamPlayerRegistry.cs` + `SteamPlayerInfo` | 远端玩家身份登记：Attach(NetworkManager) 后自动交换 clientId↔SteamId/昵称、广播加入/离开，提供 `GetPlayer(clientId)`/`OnPlayerJoined`/`OnPlayerLeft` |
+| `Runtime/LocalDevMode.cs` | 本地调联：生成 MockSteamId + 把 NGO `NetworkManager` 传输切到 `UnityTransport` 127.0.0.1；`Disable()` 恢复真实 Steam 身份 |
 | `Editor/SteamDevBuildPostprocessor.cs` | 构建后复制项目根目录 `steam_appid.txt` 到构建目录 |
 | `README.md` | 人类向使用说明 |
 
 命名空间：`UnitySteamKit`。程序集：`UnitySteamKit.Runtime`、`UnitySteamKit.Editor`。
+当前版本：`1.3.7`（新增 `SteamKitRuntime`、`SteamPlayerRegistry`；修复 `SetLobbyState` 切回 waiting 不可加入、`LocalDevMode.Disable` 不恢复 Steam 身份）。
 
 ## 2. 必须满足的依赖
 

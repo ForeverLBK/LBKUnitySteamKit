@@ -1,9 +1,10 @@
 # LBKUnitySteamKit
 
 通用 Unity 联机基础包（不含任何业务玩法代码）：
-- Steam 生命周期管理（`SteamManager`）
+- Steam 生命周期管理（`SteamManager`）与一键启动引导（`SteamKitRuntime.EnsureStarted()`）
 - 统一本地玩家身份出口（`PlayerIdentity`）
-- Steam Lobby 房间列表 / 创建 / 加入 / 邀请 / 房主状态（`LobbyManager`、`RoomInfo`）
+- Steam Lobby 房间列表 / 创建 / 加入 / 邀请 / 房主状态 / 成员数（`LobbyManager`、`RoomInfo`）
+- 远端玩家身份登记（`SteamPlayerRegistry`）：客户端与 Host 自动交换 SteamId/昵称（基于 NGO 命名消息，支持 2 人以上）
 - 本地双 Editor 联调模式（`LocalDevMode`）：独立假身份 + `UnityTransport` 本机回环，绕过 Steam Lobby 与 SDR
 - 构建后自动复制 `steam_appid.txt` 的编辑器后处理
 
@@ -39,7 +40,7 @@ https://github.com/Unity-Technologies/multiplayer-community-contributions.git?pa
 在目标项目 `Packages/manifest.json` 的 `dependencies` 添加：
 
 ```json
-"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.6"
+"com.unitysteamkit.core": "https://github.com/ForeverLBK/LBKUnitySteamKit.git#v1.3.7"
 ```
 
 然后按上方依赖表把 Steamworks.NET、社区 Steam Transport 安装到目标项目（复制到 `Packages/`，或 Package Manager → `Add package from git URL...` 逐个填入两个 Git URL），在项目根目录放 `steam_appid.txt`。
@@ -51,7 +52,7 @@ https://github.com/Unity-Technologies/multiplayer-community-contributions.git?pa
 - Steam Transport：<https://github.com/Unity-Technologies/multiplayer-community-contributions>
 
 - 本仓库根目录就是包根目录，不需要 `?path=`
-- `#v1.3.6` 可替换为分支名或 commit；不写则跟随默认分支
+- `#v1.3.7` 可替换为分支名或 commit；不写则跟随默认分支
 - `package.json` 中已声明 `com.unity.netcode.gameobjects: 1.14.1`，UPM 会自动安装 NGO 及其依赖 `com.unity.transport`
 
 ### 方式二：本地 UPM 包
@@ -80,22 +81,22 @@ SteamKitConfig.RoomNameSuffix = "的房间";
 ## 最小用法
 
 ```csharp
-// 1) Steam 会话
-var steam = gameObject.AddComponent<SteamManager>();
-if (steam.InitSteam())
-{
-    // PlayerIdentity.LocalSteamId / PlayerIdentity.PlayerName 已写入真实身份
-}
+// 1) 一键创建 SteamManager + LobbyManager 并初始化 Steam（幂等，可重试）
+bool steamReady = SteamKitRuntime.EnsureStarted();
+var steam = SteamKitRuntime.Steam;
+var lobby = SteamKitRuntime.Lobby;
+// steamReady == true 时 PlayerIdentity.LocalSteamId / PlayerName 已是真实身份
 
 // 2) Lobby
-var lobby = gameObject.AddComponent<LobbyManager>();
-lobby.Initialize();
 lobby.OnRoomListUpdated += rooms => { /* 展示房间列表 */ };
 lobby.OnLobbyEntered += (lobbyId, isHost) => { /* 房主/成员进入房间 */ };
 lobby.RefreshRoomList();
 lobby.CreateRoom();
 lobby.JoinRoom(someLobbyId);
 lobby.OpenInviteDialog();
+int members = lobby.MemberCount; // 当前房间人数
+lobby.SetLobbyState(SteamKitConfig.LobbyStatePlaying); // playing 不可加入
+lobby.SetLobbyState(SteamKitConfig.LobbyStateWaiting); // waiting 恢复可加入
 
 // 3) 本机双 Editor 调试（需要项目自己持有 NGO NetworkManager）
 LocalDevMode.Enable(networkManager, port: 7777);
@@ -103,6 +104,15 @@ networkManager.StartHost();            // 实例 A
 // 另一个实例：
 LocalDevMode.Enable(networkManager, port: 7777);
 networkManager.StartClient();          // 实例 B，连 127.0.0.1:7777
+
+// 4) 远端玩家身份登记（StartHost/StartClient 成功后 Attach，会话结束 Detach）
+SteamPlayerRegistry.Instance.Attach(networkManager);
+SteamPlayerRegistry.Instance.OnPlayerJoined += info =>
+    Debug.Log($"加入：clientId={info.ClientId}, steamId={info.SteamId}, name={info.Name}");
+SteamPlayerRegistry.Instance.OnPlayerLeft += info => { /* 离开 */ };
+SteamPlayerInfo hostInfo = SteamPlayerRegistry.Instance.HostPlayer;
+SteamPlayerInfo who = SteamPlayerRegistry.Instance.GetPlayer(clientId);
+SteamPlayerRegistry.Instance.Detach();
 ```
 
 真实 Steam 模式下，业务层自行把 `NetworkConfig.NetworkTransport` 设回
@@ -121,6 +131,7 @@ networkManager.StartClient();          // 实例 B，连 127.0.0.1:7777
 ## 说明
 
 - `LocalDevMode` 只做两件事：生成独立 MockSteamId 写入 `PlayerIdentity`，以及把 NGO 传输切到 `127.0.0.1`。
-  它不模拟 Steam Lobby；本地调试跳过房间列表，直接连本机端口。
+  它不模拟 Steam Lobby；本地调试跳过房间列表，直接连本机端口。退出联调 `Disable()` 时会自动恢复仍有效的 Steam 真实身份。
 - `PlayerIdentity` 是唯一身份出口：业务协议、UI 从它读 `LocalSteamId` / `PlayerName`，不依赖 `SteamManager`。
+- `SteamPlayerRegistry` 只负责 clientId ↔ SteamId/昵称 的登记与加入/离开事件，不包含 RPC/同步/生成等业务网络层；本地联调假身份同样适用。
 - `SteamManager.ShutdownSteam()` 只回收自己写入的真实身份，不会破坏本地联调假身份。
