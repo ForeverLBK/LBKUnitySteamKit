@@ -105,6 +105,16 @@ namespace UnitySteamKit
                 Debug.LogError("[Steam] 读取本地玩家信息失败：" + e);
             }
 
+            try
+            {
+                // Host 与 Client 都需要初始化 Steam Datagram Relay 网络访问，否则真实 Steam P2P 可能无法建立
+                SteamNetworkingUtils.InitRelayNetworkAccess();
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Steam] InitRelayNetworkAccess 异常：" + e.Message);
+            }
+
             Debug.Log($"[Steam] 初始化成功。AppId={SteamKitConfig.AppId}, SteamId={PlayerIdentity.LocalSteamId}, Name={PlayerIdentity.PlayerName}");
 
             // 放在 SteamAPI.Init 成功之后再置位：这样后续 Update/Shutdown 才会操作 SteamAPI
